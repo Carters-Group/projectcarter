@@ -156,7 +156,6 @@
       '<div class="field"><label for="qEmail">Email</label><input type="email" id="qEmail" autocomplete="email" required value="' + esc(details.Email) + '" /></div>' +
       '<div class="field"><label for="qPhone">Phone</label><input type="tel" id="qPhone" autocomplete="tel" required value="' + esc(details.Phone) + '" /></div>' +
       '<div class="field"><label for="qState">Which state do you live in?</label><select id="qState" autocomplete="address-level1" required>' + opts + "</select></div>" +
-      '<div class="field"><label for="qMsg">Anything else I should know? (optional)</label><textarea id="qMsg" rows="2">' + esc(details.Message) + "</textarea></div>" +
       '<input type="text" id="qHp" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp" />' +
       '<div class="field" id="turnstileBox" hidden></div>' +
       '<p class="form-note" id="qNote" aria-live="polite"></p>' +
@@ -164,7 +163,7 @@
       '<p class="form-fineprint">I\'ll only use your details to follow up on your score.</p>' +
       "</div>";
 
-    var map = { qName: "Name", qEmail: "Email", qPhone: "Phone", qState: "State", qMsg: "Message" };
+    var map = { qName: "Name", qEmail: "Email", qPhone: "Phone", qState: "State" };
     Object.keys(map).forEach(function (id) {
       var el = document.getElementById(id);
       var h = function () { details[map[id]] = el.value; refreshNav(); };
