@@ -391,6 +391,8 @@
       '<div class="rs-cats">' + catsHtml + "</div>" +
       '<div class="rs-cols"><div><h3>What\'s working for you</h3>' + list(R.goods, "is-good") + "</div>" +
       "<div><h3>What to work on</h3>" + list(R.tips, "is-tip") + "</div></div>" +
+      (Q.pdf ? '<div class="rs-pdf"><div><h3>Your readiness report</h3><p>Your score, the breakdown and every answer in a PDF to keep or share with your broker and accountant.</p></div>' +
+        '<button type="button" class="btn btn-accent" id="rsPdf">Download my PDF report</button><p class="form-note" id="rsPdfNote"></p></div>' : "") +
       '<div class="rs-next"><h3>Next step</h3><p>' + esc(R.band.next) + "</p>" +
       '<div class="rs-ctas">' + Q.ctas.map(function (c) {
         return '<a class="btn ' + (c.ghost ? "btn-ghost" : "btn-accent") + '" href="' + esc(c.href) + '">' + esc(c.label) + "</a>";
@@ -398,6 +400,16 @@
       '<p class="form-fineprint">A general guide only, based on your answers. It isn\'t financial, lending or tax advice, and it doesn\'t assess your borrowing capacity. Speak to your broker and accountant before you commit.</p>' +
       "</div>";
     var rs = document.getElementById("rs");
+    var pdfBtn = document.getElementById("rsPdf");
+    if (pdfBtn) pdfBtn.addEventListener("click", function () {
+      var pdfNote = document.getElementById("rsPdfNote");
+      try {
+        if (!makePdf(R)) throw new Error("no jsPDF");
+        if (pdfNote) { pdfNote.textContent = "Downloaded. Check your downloads folder."; pdfNote.className = "form-note"; }
+      } catch (e) {
+        if (pdfNote) { pdfNote.textContent = "The PDF didn't load. Check your connection and try again."; pdfNote.className = "form-note is-bad"; }
+      }
+    });
     root.scrollIntoView({ behavior: "smooth", block: "start" });
     rs.focus({ preventScroll: true });
     requestAnimationFrame(function () {
@@ -408,8 +420,160 @@
     });
   }
 
+  /* ---------------- PDF report ----------------
+     Same look as the calculator PDFs: brand bar, "THE BOTTOM LINE" box
+     first, then the category breakdown, the lists, the next step and
+     every answer. Built in the browser with jsPDF; nothing is uploaded. */
+  function makePdf(R) {
+    if (!window.jspdf || !window.jspdf.jsPDF) return false;
+    var doc = new window.jspdf.jsPDF({ unit: "pt", format: "a4" });
+    var W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
+    var L = 48, y = 56, BLUE = [95, 161, 208];
+    var clean = window.pcPdf ? window.pcPdf.clean : function (t) { return String(t).replace(/[\u2013\u2014]/g, "-").replace(/[^\x20-\x7E]/g, ""); };
+    var name = details.Name.trim();
+    var date = new Date().toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" });
+
+    function room(h) { if (y + h > H - 60) { doc.addPage(); y = 56; } }
+    function section(title) {
+      room(60);
+      doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(20);
+      doc.text(title, L, y); y += 7;
+      doc.setDrawColor(220); doc.setLineWidth(0.5); doc.line(L, y, W - L, y); y += 17;
+    }
+    function para(text, size, color) {
+      doc.setFont("helvetica", "normal"); doc.setFontSize(size || 10); doc.setTextColor(color == null ? 50 : color);
+      var lines = doc.splitTextToSize(clean(text), W - 2 * L);
+      room(lines.length * 14);
+      doc.text(lines, L, y, { lineHeightFactor: 1.3 }); y += lines.length * 13.5 + 6;
+    }
+    function bullets(arr, empty, rgb) {
+      if (!arr.length) { para(empty, 10, 110); return; }
+      arr.forEach(function (x) {
+        doc.setFont("helvetica", "normal"); doc.setFontSize(10);
+        var lines = doc.splitTextToSize(clean(x.t), W - 2 * L - 16);
+        room(lines.length * 14 + 4);
+        doc.setFillColor(rgb[0], rgb[1], rgb[2]); doc.circle(L + 3, y - 3.5, 2.2, "F");
+        doc.setTextColor(50); doc.text(lines, L + 14, y, { lineHeightFactor: 1.3 });
+        y += lines.length * 13.5 + 6;
+      });
+    }
+
+    /* header, as on the calculator reports */
+    doc.setFillColor(BLUE[0], BLUE[1], BLUE[2]); doc.rect(0, 0, W, 6, "F");
+    doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(BLUE[0], BLUE[1], BLUE[2]);
+    doc.text("PROJECT CARTER", L, y);
+    doc.setFont("helvetica", "normal"); doc.setTextColor(120);
+    doc.text("Developer & Value-Add Investor", W - L, y, { align: "right" });
+    doc.setDrawColor(BLUE[0], BLUE[1], BLUE[2]); doc.setLineWidth(1.2); doc.line(L, y + 12, W - L, y + 12);
+    doc.setTextColor(20); doc.setFont("helvetica", "bold"); doc.setFontSize(20);
+    doc.text(clean(Q.pdf.title), L, y + 44);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(110);
+    doc.text(clean("Prepared for " + (name || "you") + "   |   " + date), L, y + 61);
+    y += 100;
+
+    /* score ring stand-in: big number beside the band */
+    doc.setDrawColor(225); doc.setLineWidth(7); doc.circle(L + 38, y + 24, 34, "S");
+    doc.setDrawColor(BLUE[0], BLUE[1], BLUE[2]);
+    var steps = Math.round(R.score * 0.72);
+    for (var s = 0; s < steps; s++) {
+      var a1 = -Math.PI / 2 + (s / 72) * 2 * Math.PI, a2 = -Math.PI / 2 + ((s + 1) / 72) * 2 * Math.PI;
+      doc.line(L + 38 + 34 * Math.cos(a1), y + 24 + 34 * Math.sin(a1), L + 38 + 34 * Math.cos(a2), y + 24 + 34 * Math.sin(a2));
+    }
+    doc.setLineWidth(0.5);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(24); doc.setTextColor(20);
+    doc.text(String(R.score), L + 38, y + 30, { align: "center" });
+    doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(120);
+    doc.text("/ 100", L + 38, y + 42, { align: "center" });
+    doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.setTextColor(30, 80, 120);
+    doc.text(clean(R.band.label), L + 96, y + 18);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(50);
+    var leadLines = doc.splitTextToSize(clean(R.band.lead), W - L - (L + 96));
+    doc.text(leadLines, L + 96, y + 36, { lineHeightFactor: 1.3 });
+    y += Math.max(80, 36 + leadLines.length * 13.5) + 16;
+
+    /* the answer first, in plain words */
+    var weakest = null, strongest = null;
+    Object.keys(Q.cats).forEach(function (k) {
+      var c = R.cats[k]; if (!c || !c.max) return;
+      var p = c.p / c.max;
+      if (!weakest || p < weakest.p) weakest = { k: k, p: p };
+      if (!strongest || p > strongest.p) strongest = { k: k, p: p };
+    });
+    var bottom = "You scored " + R.score + " out of 100 (" + R.band.label + ").";
+    if (strongest && weakest && strongest.k !== weakest.k)
+      bottom += " Your strongest area is " + Q.cats[strongest.k].toLowerCase() + " (" + Math.round(strongest.p * 100) + "%) and the one to work on first is " + Q.cats[weakest.k].toLowerCase() + " (" + Math.round(weakest.p * 100) + "%).";
+    if (window.pcPdf) y = window.pcPdf.bottomLine(doc, L, y + 6, bottom);
+    else para(bottom, 11, 30);
+    y += 8;
+
+    section("Your score by area");
+    Object.keys(Q.cats).forEach(function (k) {
+      var c = R.cats[k]; if (!c || !c.max) return;
+      var pct = Math.round((c.p / c.max) * 100);
+      room(28);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(50);
+      doc.text(clean(Q.cats[k]), L, y);
+      doc.setFont("helvetica", "bold"); doc.setTextColor(20);
+      doc.text(pct + "%", W - L, y, { align: "right" });
+      var bx = L + 150, bw = W - L - 40 - bx;
+      doc.setFillColor(232, 236, 242); doc.roundedRect(bx, y - 7, bw, 7, 3, 3, "F");
+      if (pct > 0) { doc.setFillColor(BLUE[0], BLUE[1], BLUE[2]); doc.roundedRect(bx, y - 7, Math.max(6, bw * pct / 100), 7, 3, 3, "F"); }
+      y += 22;
+    });
+    y += 6;
+
+    section("What's working for you");
+    bullets(R.goods, "Nothing standing out yet, which is normal at the start.", [63, 170, 130]);
+    y += 6;
+    section("What to work on first");
+    bullets(R.tips, "No big gaps. Nice work.", [214, 150, 50]);
+    y += 6;
+    section("Next step");
+    para(R.band.next, 10, 50);
+    y += 6;
+
+    section("Your answers");
+    questions.forEach(function (q) {
+      var v = clean(answerText(q) || "-");
+      doc.setFontSize(10);
+      var lines = doc.splitTextToSize(v, W - 2 * L - 200);
+      room(lines.length * 14 + 4);
+      doc.setFont("helvetica", "normal"); doc.setTextColor(90);
+      doc.text(clean(q.short || q.q), L, y);
+      doc.setFont("helvetica", "bold"); doc.setTextColor(20);
+      doc.text(lines, W - L, y, { align: "right", lineHeightFactor: 1.3 });
+      y += lines.length * 13.5 + 5;
+    });
+    y += 10;
+
+    /* call to action */
+    room(70);
+    doc.setFillColor(234, 242, 248); doc.roundedRect(L, y, W - 2 * L, 54, 4, 4, "F");
+    doc.setFillColor(BLUE[0], BLUE[1], BLUE[2]); doc.rect(L, y, 4, 54, "F");
+    doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(30, 80, 120);
+    doc.text("Want a second opinion on your result?", L + 16, y + 21);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(50);
+    doc.text("Talk it through with me at projectcarter.com.au/enquire", L + 16, y + 38);
+    doc.link(L, y, W - 2 * L, 54, { url: "https://www.projectcarter.com.au/enquire" });
+    y += 74;
+
+    para("A general guide only, based on your answers. It isn't financial, lending or tax advice, and it doesn't assess your borrowing capacity. Speak to your broker and accountant before you commit.", 8, 130);
+
+    /* page numbers */
+    var n = doc.getNumberOfPages();
+    for (var i = 1; i <= n; i++) {
+      doc.setPage(i); doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(150);
+      doc.text("projectcarter.com.au", L, H - 28);
+      doc.text("Page " + i + " of " + n, W - L, H - 28, { align: "right" });
+    }
+
+    var who = name ? "-" + name.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") : "";
+    doc.save(Q.pdf.file + who + ".pdf");
+    return true;
+  }
+
   /* expose for testing in the console */
-  window.PC_QUIZ_DEBUG = { answers: answers, results: results, show: function () { showResults(results()); } };
+  window.PC_QUIZ_DEBUG = { answers: answers, results: results, details: details, pdf: function () { return makePdf(results()); }, show: function () { showResults(results()); } };
 
   render();
 })();

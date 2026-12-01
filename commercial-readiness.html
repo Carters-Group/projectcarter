@@ -85,9 +85,12 @@
     <div class="wrap landing-inner">
       <div class="landing-copy">
         <p class="kicker">Commercial Readiness Scorecard</p>
-        <h1 class="landing-head">Could you buy a commercial property this year?</h1>
-        <p class="landing-sub">Most first-time commercial buyers only find out they're not ready once they've found the right property. By then the deal's gone. Get your score now and see what to fix first.</p>
-        <a href="#quiz" class="btn btn-accent quiz-jump" id="quizJump">Start my score</a>
+        <h1 class="landing-head enq-head">Could you buy a commercial property this year?</h1>
+        <p class="landing-sub">Most first-time commercial buyers only find out they're not ready once they've found the right property. By then the deal's gone. Get your score and a PDF readiness report, and see what to fix first.</p>
+        <a href="#quiz" class="enq-hook" id="quizJump">
+          <span>Start my score</span>
+          <svg class="enq-arrow" viewBox="0 0 48 24" aria-hidden="true"><path d="M2 12h40M32 3l10 9-10 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
       </div>
 
       <div class="landing-form card quiz" id="quiz" aria-live="polite">
@@ -101,6 +104,8 @@
   </main>
 
   <script src="script.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="pc-pdf.js"></script>
   <script src="readiness-commercial.js"></script>
   <script src="readiness.js"></script>
   <script defer src="/_vercel/insights/script.js"></script>
