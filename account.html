@@ -458,6 +458,23 @@
             </details>
           </div>
 
+          <!-- Contact form drop-off report. Only shown to admins (pc_admins, supabase-funnel.sql). -->
+          <div class="card acct-card acct-dash-funnel" id="acctFunnelCard" hidden>
+            <div class="acct-card-head">
+              <h2 class="calc-subhead">Contact form drop-off</h2>
+              <div class="acct-card-head__actions">
+                <select id="funnelDays" aria-label="Period">
+                  <option value="7">Last 7 days</option>
+                  <option value="30" selected>Last 30 days</option>
+                  <option value="90">Last 90 days</option>
+                  <option value="365">Last 12 months</option>
+                </select>
+              </div>
+            </div>
+            <p class="acct-empty">How many visitors reached each step of the <a href="enquire">contact form</a>, and how many left at that step. Anonymous: no names or answers are stored. Only you can see this.</p>
+            <div id="funnelBody" class="funnel"></div>
+          </div>
+
           <div class="card acct-card acct-dash-details" id="acctDetailsCard">
             <div class="acct-card-head">
               <h2 class="calc-subhead">Your details</h2>
@@ -4267,5 +4284,57 @@
   })();
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
+  <script>
+  /* Contact form drop-off report (admins only). Steps match data-step on enquire.html. */
+  (function () {
+    "use strict";
+    var card = document.getElementById("acctFunnelCard");
+    var body = document.getElementById("funnelBody");
+    var days = document.getElementById("funnelDays");
+    if (!card || !window.pcAuth) return;
+    var LABELS = [
+      ["interest", "Saw the form (Q1: What have you got?)"],
+      ["stage", "Started (Q2: Where is it up to?)"],
+      ["timeframe", "Q3: How soon?"],
+      ["budget", "Q4: Budget"],
+      ["funding", "Q5: Funding"],
+      ["help", "Q6: Help needed"],
+      ["about", "Q7: Which best describes you?"],
+      ["details", "Reached contact details"],
+      ["submitted", "Sent the enquiry"]
+    ];
+    function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]; }); }
+    function load() {
+      body.innerHTML = "<p class=\"acct-empty\">Loading…</p>";
+      window.pcAuth.getFunnel("enquire", Number(days.value)).then(function (res) {
+        if (res.error) { body.innerHTML = "<p class=\"acct-msg is-error\">Couldn't load the report. Has supabase-funnel.sql been run?</p>"; return; }
+        var by = {};
+        res.data.forEach(function (r) { by[r.step] = Number(r.visits) || 0; });
+        var top = by.interest || 0;
+        if (!top) { body.innerHTML = "<p class=\"acct-empty\">No visits recorded in this period yet.</p>"; return; }
+        var html = "<div class=\"funnel-head\"><span>Step</span><span>Visitors</span><span>Left here</span></div>";
+        LABELS.forEach(function (l, i) {
+          var n = by[l[0]] || 0;
+          var next = i < LABELS.length - 1 ? (by[LABELS[i + 1][0]] || 0) : null;
+          var drop = next === null || !n ? "" : Math.max(n - next, 0) + " (" + Math.round(Math.max(n - next, 0) / n * 100) + "%)";
+          var pct = Math.round(n / top * 100);
+          html += "<div class=\"funnel-row\"><div class=\"funnel-label\"><span>" + esc(l[1]) + "</span><div class=\"funnel-bar\"><span style=\"width:" + pct + "%\"></span></div></div>" +
+            "<span class=\"funnel-n\">" + n + " <small>" + pct + "%</small></span><span class=\"funnel-drop\">" + drop + "</span></div>";
+        });
+        var sent = by.submitted || 0;
+        html += "<p class=\"funnel-sum\">" + sent + " of " + top + " visitors sent an enquiry (" + (Math.round(sent / top * 1000) / 10) + "%).</p>";
+        body.innerHTML = html;
+      });
+    }
+    var checked = false;
+    window.pcAuth.onChange(function (st) {
+      if (!st || !st.isMember) { card.hidden = true; checked = false; return; }
+      if (checked) return;
+      checked = true;
+      window.pcAuth.isAdmin().then(function (yes) { card.hidden = !yes; if (yes) load(); });
+    });
+    days.addEventListener("change", load);
+  })();
+  </script>
 </body>
 </html>

@@ -2957,3 +2957,48 @@ h1, h2, h3 {
   .quiz-jump { display: inline-block; }
   .quiz-started .quiz-jump { display: none; }
 }
+
+/* Contact page hook: "Tell me what it is" with an arrow to the form */
+.enq-hook {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 26px;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  font-size: clamp(24px, 2.6vw, 32px);
+  color: var(--accent);
+  text-decoration: none;
+}
+.enq-hook:hover { color: var(--accent-2); }
+.enq-arrow { width: 56px; height: 28px; flex: none; animation: enqNudge 1.8s ease-in-out infinite; }
+@keyframes enqNudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(8px); } }
+@media (max-width: 900px) {
+  .enq-arrow { transform: rotate(90deg); animation: enqNudgeDown 1.8s ease-in-out infinite; width: 40px; }
+  @keyframes enqNudgeDown { 0%, 100% { transform: rotate(90deg) translateX(0); } 50% { transform: rotate(90deg) translateX(8px); } }
+}
+@media (prefers-reduced-motion: reduce) { .enq-arrow { animation: none; } }
+.enq-form .form-step { gap: 18px; }
+.form-nav[hidden] { display: none; }
+.enq-form .form-step legend.quiz-q { font-size: clamp(24px, 3vw, 30px); letter-spacing: 0.02em; font-weight: 600; line-height: 1.1; }
+.enq-head { font-size: clamp(32px, 4.4vw, 54px); }
+.landing-copy:has(.enq-head) { max-width: 36ch; }
+
+/* Account page: contact form drop-off report (admins only) */
+.funnel { display: grid; gap: 4px; margin-top: 8px; }
+.funnel-head, .funnel-row { display: grid; grid-template-columns: minmax(0, 1fr) 110px 110px; gap: 14px; align-items: center; }
+.funnel-head { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.funnel-head span:not(:first-child), .funnel-n, .funnel-drop { text-align: right; }
+.funnel-row { padding: 8px 0; border-bottom: 1px solid var(--line-soft); font-size: 14px; }
+.funnel-label { display: grid; gap: 6px; }
+.funnel-bar { height: 4px; background: rgba(255, 255, 255, 0.08); }
+.funnel-bar span { display: block; height: 100%; background: var(--accent); }
+.funnel-n small { color: var(--muted); margin-left: 4px; }
+.funnel-drop { color: #e0a34a; }
+.funnel-sum { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
+#funnelDays { background: var(--bg-2); color: var(--text); border: 1px solid var(--line); padding: 6px 10px; font: inherit; font-size: 13px; }
+@media (max-width: 560px) { .funnel-head, .funnel-row { grid-template-columns: minmax(0, 1fr) 70px 80px; gap: 8px; } }
+.pricing-grid--single { grid-template-columns: minmax(0, 520px); justify-content: center; margin-inline: auto; }
+.calc-results .calc-results-sub { margin: 22px 0 6px; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-family: var(--font-body); font-weight: 600; }

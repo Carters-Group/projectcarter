@@ -709,6 +709,20 @@
       }, function () { return open; });
     },
 
+    /* Lead-form funnel report (supabase-funnel.sql). Admins only; anyone
+       else, or a database without the migration, just gets false / []. */
+    isAdmin: function () {
+      if (requireClient()) return Promise.resolve(false);
+      return client.rpc("is_pc_admin").then(function (res) { return res.data === true; }, function () { return false; });
+    },
+    getFunnel: function (funnel, days) {
+      var bad = requireClient();
+      if (bad) return Promise.resolve({ data: [], error: bad.error });
+      return client.rpc("funnel_summary", { p_funnel: funnel, p_days: days || 30 }).then(function (res) {
+        return { data: res.data || [], error: res.error || null };
+      }, function () { return { data: [], error: { message: "Could not load the funnel." } }; });
+    },
+
     /* Portfolio-level tax settings live in profiles.tax_settings (jsonb).
        Read/written on their own, never through PROFILE_COLS, so a missing
        migration only disables the Tax position card instead of sign-in. */

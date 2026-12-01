@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pricing | Project Carter</title>
   <link rel="canonical" href="https://www.projectcarter.com.au/pricing" />
-  <meta name="description" content="Your first property is free. Each extra property is $99 a year, so five properties is $396. Larger and more complex portfolios get a Done For You setup with Trent, quoted after we look at what you have." />
+  <meta name="description" content="Done For You portfolio setup with Trent: your properties built into the Project Carter dashboard, a one-on-one walkthrough and general advice on portfolio health. Quoted after we look at what you have." />
   <meta name="theme-color" content="#0c1016" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Pricing | Project Carter" />
-  <meta property="og:description" content="First property free, then $99 a year for each extra property (five properties for $396). Done For You setup for larger and more complex portfolios, quoted case by case." />
+  <meta property="og:description" content="Done For You portfolio setup with Trent, quoted after we look at what you have." />
   <meta property="og:image" content="https://www.projectcarter.com.au/assets/images/projects/royal-terraces/whole-facade.jpg" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -22,7 +22,7 @@
     "@type": "WebPage",
     "name": "Pricing",
     "url": "https://www.projectcarter.com.au/pricing",
-    "description": "Property portfolio dashboard pricing. Your first property is free, then $99 a year for each extra property, so five properties is $396 a year. All calculators are free.",
+    "description": "Done For You property portfolio setup: your portfolio built into the dashboard for you, a one-on-one walkthrough with Trent and general advice. Quoted case by case.",
     "mainEntity": {
       "@type": "Product",
       "name": "Project Carter property portfolio dashboard",
@@ -30,27 +30,7 @@
         "@type": "Brand",
         "name": "Project Carter"
       },
-      "description": "Track value, debt, equity, cash flow, leases, land tax and capital gains tax across every residential and commercial investment property in one account.",
-      "offers": [
-        {
-          "@type": "Offer",
-          "name": "First property",
-          "price": "0",
-          "priceCurrency": "AUD"
-        },
-        {
-          "@type": "Offer",
-          "name": "Two properties, per year",
-          "price": "99",
-          "priceCurrency": "AUD"
-        },
-        {
-          "@type": "Offer",
-          "name": "Five properties, per year",
-          "price": "396",
-          "priceCurrency": "AUD"
-        }
-      ]
+      "description": "Track value, debt, equity, cash flow, leases, land tax and capital gains tax across every residential and commercial investment property in one account."
     }
   }
   </script>
@@ -124,60 +104,17 @@
       </section>
 
       <section class="pricing-plans">
-        <div class="wrap pricing-grid">
-
-          <article class="plan">
-            <div class="plan-head">
-              <h2 class="plan-name">Do It Yourself</h2>
-              <p class="plan-for">For investors who run their own portfolio</p>
-            </div>
-            <p class="plan-price"><span class="plan-amt" id="planAmt">Free</span><span class="plan-per" id="planPer">Your first property, no card needed</span></p>
-            <div class="plan-pick">
-              <p class="plan-ladder-cap" id="planPickCap">How many properties?</p>
-              <div class="plan-ladder" role="radiogroup" aria-labelledby="planPickCap">
-                <button type="button" role="radio" aria-checked="true" class="plan-opt is-on" data-n="1"><b>1</b><span>Free</span></button>
-                <button type="button" role="radio" aria-checked="false" class="plan-opt" data-n="2" data-plan="diy_2_properties_annual" data-price="99"><b>2</b><span>$99</span></button>
-                <button type="button" role="radio" aria-checked="false" class="plan-opt" data-n="3" data-plan="diy_3_properties_annual" data-price="198"><b>3</b><span>$198</span></button>
-                <button type="button" role="radio" aria-checked="false" class="plan-opt" data-n="4" data-plan="diy_4_properties_annual" data-price="297"><b>4</b><span>$297</span></button>
-                <button type="button" role="radio" aria-checked="false" class="plan-opt" data-n="5" data-plan="diy_5_properties_annual" data-price="396"><b>5</b><span>$396</span></button>
-              </div>
-            </div>
-            <ul class="plan-list">
-              <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>First property free, with the full dashboard</span></li>
-              <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Paying unlocks calculators, PDFs, tax and CGT</span></li>
-              <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Property and lease register with expiry tracking</span></li>
-            </ul>
-            <a href="account" class="btn btn-accent plan-cta" id="planCta" data-plan="diy">Start free</a>
-            <script>
-              (function () {
-                var opts = document.querySelectorAll(".plan-opt");
-                var amt = document.getElementById("planAmt"), per = document.getElementById("planPer"), cta = document.getElementById("planCta");
-                function pick(btn) {
-                  opts.forEach(function (o) { var on = o === btn; o.classList.toggle("is-on", on); o.setAttribute("aria-checked", on ? "true" : "false"); });
-                  var n = Number(btn.getAttribute("data-n")), price = btn.getAttribute("data-price"), plan = btn.getAttribute("data-plan");
-                  if (!plan && n === 1) {
-                    amt.innerHTML = "Free"; per.textContent = "Your first property, no card needed";
-                    cta.textContent = "Start free"; cta.href = "account"; cta.setAttribute("data-plan", "diy");
-                  } else {
-                    amt.innerHTML = "$" + Number(price).toLocaleString("en-AU") + "<small>/year</small>";
-                    per.textContent = n + " properties, 12 months, GST included";
-                    cta.textContent = "Choose " + n + " properties"; cta.href = "account?buy=" + encodeURIComponent(plan); cta.setAttribute("data-plan", "diy-paid");
-                  }
-                }
-                opts.forEach(function (o) { o.addEventListener("click", function () { pick(o); }); });
-              })();
-            </script>
-          </article>
+        <div class="wrap pricing-grid pricing-grid--single">
 
           <article class="plan plan-featured">
             <div class="plan-head">
               <h2 class="plan-name">Done For You</h2>
-              <p class="plan-for">For larger and more complex portfolios</p>
+              <p class="plan-for">Your whole portfolio, set up for you</p>
             </div>
             <p class="plan-price"><span class="plan-amt plan-amt--text">Quoted for you</span><span class="plan-per">After we look at what you have</span></p>
             <div class="plan-pick">
               <p class="plan-ladder-cap">What is included</p>
-              <div class="plan-includes"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Everything in Do It Yourself</span></div>
+              <div class="plan-includes"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>The full portfolio dashboard, calculators and PDFs</span></div>
             </div>
             <ul class="plan-list">
               <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>We build your portfolio in the platform for you</span></li>
@@ -225,13 +162,13 @@
           <legend>Your portfolio</legend>
           <div class="q">
             <p class="q-label">How many properties do you own?</p>
-            <div class="opts opts--chips opts--four" role="radiogroup" aria-label="How many properties do you own?">
+            <div class="opts opts--chips" role="radiogroup" aria-label="How many properties do you own?">
+              <label class="opt"><input type="radio" name="Properties owned" value="Under 5" /><span>Under 5</span></label>
               <label class="opt"><input type="radio" name="Properties owned" value="5 to 10" /><span>5 to 10</span></label>
               <label class="opt"><input type="radio" name="Properties owned" value="11 to 20" /><span>11 to 20</span></label>
               <label class="opt"><input type="radio" name="Properties owned" value="21 to 50" /><span>21 to 50</span></label>
               <label class="opt"><input type="radio" name="Properties owned" value="More than 50" /><span>More than 50</span></label>
             </div>
-            <p class="form-fineprint">Fewer than 5 properties? <a href="account">Do It Yourself</a> covers you, and your first property is free.</p>
           </div>
           <div class="q">
             <p class="q-label">How long have you been investing?</p>
