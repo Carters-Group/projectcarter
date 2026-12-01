@@ -130,8 +130,6 @@
         if (type === "radio") {
           answers[q.id] = inp.value;
           refreshNav();
-          /* small pause so the tick registers before the next question */
-          setTimeout(function () { if (current === i) go(1); }, 260);
         } else {
           answers[q.id] = Array.prototype.filter.call(inputs, function (x) { return x.checked; })
             .map(function (x) { return x.value; });
@@ -219,14 +217,14 @@
   }
 
   function refreshNav() {
-    backBtn.hidden = current === 0;
-    var q = questions[current];
-    var isRadio = q && q.type !== "check";
-    /* radio questions advance themselves; show Next only once answered (for when they come Back) */
-    nextBtn.hidden = isRadio && !answers[q.id];
+    /* Back and Next always sit side by side. Nothing moves on by itself:
+       Next lights up once the question is answered. Back on the first
+       question returns to the start screen. */
+    backBtn.hidden = false;
+    nextBtn.hidden = false;
     nextBtn.textContent = current === detailsIdx ? (sending ? "Working it out…" : "Show my score") : "Next";
     nextBtn.disabled = !stepValid();
-    nav.hidden = current === 0 && nextBtn.hidden;
+    nav.hidden = false;
   }
 
   /* Start screen: the hook. Nothing is asked until they click Start. */
@@ -269,6 +267,7 @@
 
   function go(dir) {
     var n = current + dir;
+    if (n === -1) { current = -1; if (main) main.classList.remove("quiz-started"); render(); return; }
     if (n < 0 || n > detailsIdx) return;
     if (dir > 0 && !stepValid()) return;
     current = n;
