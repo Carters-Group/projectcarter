@@ -91,6 +91,7 @@
             <a href="about">About</a>
             <a href="approach">Approach</a>
             <a href="/#projects">Projects</a>
+            <a href="readiness">Readiness Scorecards</a>
           </div>
         </div>
         <div class="nav-dropdown" id="calcDropdown">
@@ -490,6 +491,39 @@
               </div>
             </div>
 
+            <!-- ===== 8b. ESTIMATED SITE VALUE (WITH APPROVAL) =========== -->
+            <div class="calc-group">
+              <h2 class="calc-subhead">Estimated site value <span>(with approval)</span></h2>
+              <p class="field-hint">What the approved site could sell for to another developer. Approved sites usually trade on a price per approved dwelling, so enter either the total or the per-dwelling figure and the other fills in. Compared with your cost to DA, it shows the value the approval has added.</p>
+
+              <div class="field">
+                <label for="approvedDwellings">Approved dwellings</label>
+                <input type="text" inputmode="numeric" id="approvedDwellings" autocomplete="off" placeholder="0" />
+                <p class="field-hint" id="approvedHint">Leave blank to use the dwellings entered above.</p>
+              </div>
+              <div class="field">
+                <label for="siteValue">Estimated site value</label>
+                <div class="input-money"><input type="text" inputmode="numeric" id="siteValue" autocomplete="off" placeholder="0" /></div>
+              </div>
+              <div class="field">
+                <label for="siteValuePer">Site value per approved dwelling</label>
+                <div class="input-money"><input type="text" inputmode="numeric" id="siteValuePer" autocomplete="off" placeholder="0" /></div>
+                <p class="field-hint">For example, 9 approved terraces at $150,000 each is a $1,350,000 site.</p>
+              </div>
+              <input type="hidden" id="siteValueBasis" value="total" />
+
+              <div class="field">
+                <label for="rlvTarget">Residual check: buyer's target profit on cost <span>(%)</span></label>
+                <div class="input-pct"><input type="text" inputmode="decimal" autocorrect="off" autocapitalize="off" spellcheck="false" id="rlvTarget" autocomplete="off" placeholder="20" value="20" /></div>
+                <p class="field-hint">The most another developer could pay for the approved site and still make this return, using the sales, build, finance and selling costs above. 15 to 20% is a common hurdle.</p>
+              </div>
+              <div class="field">
+                <label for="rlvBuyCosts">Buyer's purchase costs <span>(% of price)</span></label>
+                <div class="input-pct"><input type="text" inputmode="decimal" autocorrect="off" autocapitalize="off" spellcheck="false" id="rlvBuyCosts" autocomplete="off" placeholder="5" value="5" /></div>
+                <p class="field-hint">Stamp duty, legal and due diligence the buyer pays on top of the price.</p>
+              </div>
+            </div>
+
             <!-- ===== 9. WHAT-IF SCENARIOS ============================= -->
             <div class="calc-group">
               <h2 class="calc-subhead">What-if scenarios</h2>
@@ -536,6 +570,15 @@
             <div class="result-row is-key"><dt>Cash-on-cash return</dt><dd data-out="coc">&mdash;</dd></div>
             <div class="result-row"><dt>Profit - worst case</dt><dd data-out="worstProfit">&mdash;</dd></div>
             <div class="result-row is-final"><dt>Expected profit</dt><dd data-out="profit">&mdash;</dd></div>
+
+            <h3 class="calc-results-sub">Site value with approval</h3>
+            <div class="result-row is-teaser"><dt>Approved dwellings</dt><dd data-out="svDwellings">&mdash;</dd></div>
+            <div class="result-row is-teaser"><dt>Estimated site value</dt><dd data-out="svTotal">&mdash;</dd></div>
+            <div class="result-row is-teaser"><dt>per approved dwelling</dt><dd data-out="svPer">&mdash;</dd></div>
+            <div class="result-row"><dt>Value added by the approval <span>(vs cost to DA)</span></dt><dd data-out="svUplift">&mdash;</dd></div>
+            <div class="result-row is-key"><dt>Residual site value <span data-out="rlvLabel">(at 20% profit on cost)</span></dt><dd data-out="rlv">&mdash;</dd></div>
+            <div class="result-row"><dt>per approved dwelling</dt><dd data-out="rlvPer">&mdash;</dd></div>
+            <div class="result-row"><dt>Estimate vs residual</dt><dd data-out="svVsRlv">&mdash;</dd></div>
 
             <div class="calc-cta">
               <p class="calc-lock-note" id="lockNote">Figures are part-hidden. Unlock the full numbers and one-page PDF below.</p>
@@ -1192,6 +1235,43 @@
       var debtRequired = equityTotal > 0 ? Math.max(totalCost - equityTotal, 0) : null;
       var coc = equityTotal > 0 ? profit / equityTotal * 100 : null;
 
+      /* ---- estimated site value with approval ----
+         Entered as a total or per approved dwelling (siteValueBasis says which
+         was typed last); the other is derived. */
+      var approvedIn = Math.round(num("approvedDwellings"));
+      var svDwellings = approvedIn > 0 ? approvedIn : n;
+      var basisEl = document.getElementById("siteValueBasis");
+      var svTotal, svPer;
+      if (basisEl && basisEl.value === "per") {
+        svPer = num("siteValuePer");
+        svTotal = svPer * svDwellings;
+      } else {
+        svTotal = num("siteValue");
+        svPer = svDwellings > 0 ? svTotal / svDwellings : 0;
+      }
+      var svUplift = svTotal > 0 && daTotal > 0 ? svTotal - daTotal : null;
+
+      /* Residual site value: the most another developer could pay for the
+         approved site and still hit the target profit on cost. Their costs are
+         this feasibility's with the land + cost to DA swapped for the purchase
+         price plus purchase costs; finance is held at this project's figure.
+         Under the margin scheme the buyer's GST is (GRV - price) / 11, so the
+         price is solved in closed form:
+           netSales(P) = (1 + t) x (P x (1 + c) + other)                     */
+      var rlvT = num("rlvTarget") / 100;
+      var rlvC = num("rlvBuyCosts") / 100;
+      var other = totalCost - daTotal;
+      var rlv = null;
+      if (grv > 0 && other > 0) {
+        if (gstOverride > 0 || gstMode.value === "none") {
+          rlv = (netSales / (1 + rlvT) - other) / (1 + rlvC);
+        } else {
+          rlv = (grv - sellCost - grv / 11 - (1 + rlvT) * other) / ((1 + rlvT) * (1 + rlvC) - 1 / 11);
+        }
+      }
+      var rlvPer = rlv != null && svDwellings > 0 ? rlv / svDwellings : null;
+      var svVsRlv = rlv != null && svTotal > 0 ? svTotal - rlv : null;
+
       /* ---- what-if ---- */
       var sDrop = num("whatIfSale") / 100;
       var cRise = num("whatIfCost") / 100;
@@ -1227,6 +1307,8 @@
         cashIn: cashIn, daEquity: daEquity, equityTotal: equityTotal, debtRequired: debtRequired, coc: coc,
         sDrop: sDrop, cRise: cRise, newGrv: newGrv, saleEffect: saleEffect, costEffect: costEffect,
         costRise: costRise, combined: combined, worstProfit: worstProfit, worstMargin: worstMargin,
+        svDwellings: svDwellings, svTotal: svTotal, svPer: svPer, svUplift: svUplift,
+        rlvT: rlvT, rlvC: rlvC, rlv: rlv, rlvPer: rlvPer, svVsRlv: svVsRlv,
         valid: valid
       };
     }
@@ -1285,6 +1367,21 @@
       put("coc", (m.valid && m.coc != null) ? pct(m.coc) : "—");
       put("worstProfit", m.valid ? signedMoney(m.worstProfit) : "—");
       put("worstMargin", (m.valid && m.worstMargin != null) ? pct(m.worstMargin) : "—");
+
+      /* site value with approval: keep the derived field in step */
+      var basis = document.getElementById("siteValueBasis").value;
+      var svEl = document.getElementById("siteValue"), svPerEl = document.getElementById("siteValuePer");
+      if (basis === "per" && document.activeElement !== svEl) svEl.value = m.svTotal > 0 ? Math.round(m.svTotal).toLocaleString("en-AU") : "";
+      if (basis !== "per" && document.activeElement !== svPerEl) svPerEl.value = m.svPer > 0 ? Math.round(m.svPer).toLocaleString("en-AU") : "";
+      document.getElementById("approvedDwellings").placeholder = m.n > 0 ? String(m.n) : "0";
+      put("svDwellings", m.svDwellings > 0 ? String(m.svDwellings) : "—", true);
+      put("svTotal", m.svTotal > 0 ? money(m.svTotal) : "—", true);
+      put("svPer", m.svPer > 0 ? money(m.svPer) : "—", true);
+      put("svUplift", m.svUplift != null ? signedMoney(m.svUplift) + (m.daTotal > 0 ? " (" + pct(m.svUplift / m.daTotal * 100) + ")" : "") : "—");
+      setOut("rlvLabel", "(at " + (Math.round(m.rlvT * 1000) / 10) + "% profit on cost)");
+      put("rlv", m.rlv != null ? signedMoney(m.rlv) : "—");
+      put("rlvPer", m.rlvPer != null ? signedMoney(m.rlvPer) : "—");
+      put("svVsRlv", m.svVsRlv != null ? (m.svVsRlv > 0 ? money(m.svVsRlv) + " above" : m.svVsRlv < 0 ? money(-m.svVsRlv) + " below" : "Equal") : "—");
 
       m.types.forEach(function (t) {
         var show = t.count > 0 && (t.build > 0 || t.gfa > 0);
@@ -1356,8 +1453,12 @@
       render();
     });
 
+    /* Site value: remember which of total / per-dwelling was typed last */
+    document.getElementById("siteValue").addEventListener("input", function () { document.getElementById("siteValueBasis").value = "total"; });
+    document.getElementById("siteValuePer").addEventListener("input", function () { document.getElementById("siteValueBasis").value = "per"; });
+
     /* Tidy static money fields with thousands separators on blur */
-    ["daTotal", "landValue", "basementCost", "facilityLimit", "daEquity", "pmFee", "gstOverride", "cashIn"]
+    ["daTotal", "landValue", "siteValue", "siteValuePer", "basementCost", "facilityLimit", "daEquity", "pmFee", "gstOverride", "cashIn"]
       .concat(POST_CONSULT).concat(POST_STAT).concat(EXTRAS).concat(HOLD)
       .forEach(function (id) {
         var el = document.getElementById(id);
@@ -1534,6 +1635,21 @@
       row("Profit on cost - worst case", m.worstMargin != null ? m.worstMargin.toFixed(2) + "%" : "-", true);
       row("Profit / (loss) - worst case", acct(m.worstProfit), true);
 
+      if (m.svTotal > 0 || m.rlv != null) {
+        y += 6;
+        section("Site value with approval");
+        row("Approved dwellings", m.svDwellings > 0 ? String(m.svDwellings) : "-");
+        if (m.svTotal > 0) {
+          row("Estimated site value", money(m.svTotal), true);
+          row("   per approved dwelling", money(m.svPer));
+          if (m.svUplift != null) row("Value added by the approval (vs land + cost to DA)", acct(m.svUplift));
+        }
+        if (m.rlv != null) {
+          row("Residual site value at " + (Math.round(m.rlvT * 1000) / 10) + "% profit on cost (buyer costs " + (Math.round(m.rlvC * 1000) / 10) + "%)", acct(m.rlv), true);
+          row("   per approved dwelling", m.rlvPer != null ? acct(m.rlvPer) : "-");
+        }
+      }
+
       y += 10;
       bigrow(m.profit < 0 ? "EXPECTED LOSS" : "EXPECTED PROFIT", acct(m.profit));
 
@@ -1617,7 +1733,11 @@
         "Worst case (sale -" + (m.sDrop * 100).toFixed(1) + "%, costs +" + (m.cRise * 100).toFixed(1) + "%):",
         "  Combined effect on profit: " + (m.combined < 0 ? "(" + money(Math.abs(m.combined)) + ")" : money(m.combined)),
         "  Profit / (loss) - worst case: " + (m.worstProfit < 0 ? "(" + money(Math.abs(m.worstProfit)) + ")" : money(m.worstProfit)),
-        "  Profit on cost - worst case: " + (m.worstMargin != null ? m.worstMargin.toFixed(2) + "%" : "n/a")
+        "  Profit on cost - worst case: " + (m.worstMargin != null ? m.worstMargin.toFixed(2) + "%" : "n/a"),
+        (m.svTotal > 0 || m.rlv != null) ? "----" : "",
+        m.svTotal > 0 ? "Estimated site value with approval: " + money(m.svTotal) + " (" + m.svDwellings + " approved dwellings at " + money(m.svPer) + ")" : "",
+        m.svUplift != null ? "Value added by the approval: " + signedMoney(m.svUplift) : "",
+        m.rlv != null ? "Residual site value at " + (Math.round(m.rlvT * 1000) / 10) + "% profit on cost: " + signedMoney(m.rlv) + (m.rlvPer != null ? " (" + signedMoney(m.rlvPer) + " per approved dwelling)" : "") : ""
       ]);
       return lines.filter(Boolean).join("\n");
     }
@@ -1773,6 +1893,8 @@
       var m = model();
       if (!m.valid) return {};
       var out = { totalProjectCost: Math.round(m.totalCost) };
+      if (m.svTotal > 0) out.siteValueApproved = Math.round(m.svTotal);
+      if (m.rlv != null) out.residualSiteValue = Math.round(m.rlv);
       if (m.equityTotal > 0 && m.profit != null) out.equityAtSettlement = Math.round(m.equityTotal + m.profit);
       return out;
     };
