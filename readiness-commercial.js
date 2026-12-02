@@ -100,6 +100,7 @@
       ] },
       { id: "entity", short: "Buying entity", cat: "structure", q: "Who would own the property?", options: [
         { v: "A company or trust that's already set up", p: 6, good: "Your buying entity is already in place, so there's nothing to set up before you sign." },
+        { v: "Setting up the company or trust now", p: 5, tip: "Finish setting up your company or trust, including its ABN and bank account, before you sign. Buying in the wrong name can mean paying stamp duty twice." },
         { v: "My own name", p: 4, tip: "Check with your accountant whether your own name is the right owner. Tax, land tax and asset protection all change with the structure." },
         { v: "Not sure yet", p: 1, tip: "Decide the ownership structure with your accountant before you make offers. Changing it after signing can mean paying stamp duty twice." }
       ] },
