@@ -85,9 +85,12 @@
     <div class="wrap landing-inner">
       <div class="landing-copy">
         <p class="kicker">Development Readiness Scorecard</p>
-        <h1 class="landing-head">Could you pull off a development?</h1>
-        <p class="landing-sub">Plenty of people have the land or the money. Far fewer have the numbers, the approvals path and the team lined up. Find out which side you're on in 2 minutes.</p>
-        <a href="#quiz" class="btn btn-accent quiz-jump" id="quizJump">Start my score</a>
+        <h1 class="landing-head enq-head">Could you pull off a development?</h1>
+        <p class="landing-sub">Plenty of people have the land or the money. Far fewer have the numbers, the approvals path and the team lined up. Find out which side you're on in 2 minutes, with a PDF readiness report to keep.</p>
+        <a href="#quiz" class="enq-hook" id="quizJump">
+          <span>Start my score</span>
+          <svg class="enq-arrow" viewBox="0 0 48 24" aria-hidden="true"><path d="M2 12h40M32 3l10 9-10 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
       </div>
 
       <div class="landing-form card quiz" id="quiz" aria-live="polite">
@@ -101,6 +104,8 @@
   </main>
 
   <script src="script.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="pc-pdf.js"></script>
   <script src="readiness-development.js"></script>
   <script src="readiness.js"></script>
   <script defer src="/_vercel/insights/script.js"></script>

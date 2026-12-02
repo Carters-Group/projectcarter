@@ -12,11 +12,16 @@
     "Commercial or mixed use": 3000000,
     "Not sure yet": 1000000
   };
-  var CASH = { "Under $250K": 150000, "$250K to $500K": 375000, "$500K to $1M": 750000, "$1M to $3M": 2000000, "$3M to $10M": 6000000, "$10M or more": 15000000 };
+  var CASH = {
+    "Under $100K": 60000, "$100K to $250K": 175000, "$250K to $500K": 375000, "$500K to $750K": 625000,
+    "$750K to $1M": 875000, "$1M to $2M": 1500000, "$2M to $3M": 2500000, "$3M to $5M": 4000000,
+    "$5M to $10M": 7500000, "$10M or more": 15000000
+  };
 
   window.PC_QUIZ = {
     id: "development",
     subject: "Development readiness scorecard",
+    pdf: { title: "Development Readiness Report", file: "Development-Readiness-Report" },
     cats: { site: "Site & planning", capital: "Capital", finance: "Numbers & finance", team: "Experience & team", plan: "Structure & timing" },
     intro: {
       kicker: "Free 2-minute scorecard",
@@ -25,7 +30,8 @@
       points: [
         "Your development readiness score out of 100",
         "How you rate on site, capital, numbers and team",
-        "The gaps to close before you buy or build"
+        "The gaps to close before you buy or build",
+        "A PDF readiness report to keep"
       ],
       button: "Start my score",
       meta: "Free. One question at a time, about 2 minutes."
@@ -47,7 +53,8 @@
       { id: "cash", short: "Cash or equity", cat: "capital", q: "How much cash or useable equity could you put in?",
         help: "Savings, equity in property you own, and any land you'd contribute.",
         options: [
-          { v: "Under $250K" }, { v: "$250K to $500K" }, { v: "$500K to $1M" }, { v: "$1M to $3M" }, { v: "$3M to $10M" }, { v: "$10M or more" }
+          { v: "Under $100K" }, { v: "$100K to $250K" }, { v: "$250K to $500K" }, { v: "$500K to $750K" }, { v: "$750K to $1M" },
+          { v: "$1M to $2M" }, { v: "$2M to $3M" }, { v: "$3M to $5M" }, { v: "$5M to $10M" }, { v: "$10M or more" }
         ],
         derive: function (a) {
           if (!a.cash) return null;
@@ -58,7 +65,7 @@
             good: "Your cash or equity looks right for the size of project you picked.",
             tip: a.type === "Not sure yet"
               ? "Pick a project size. Development lenders usually want the land plus 20 to 35% of the costs in equity, so your capital sets the scale."
-              : "Your equity looks light for that size of project. Start smaller, bring in a capital partner, or look at a joint venture on the land."
+              : "Your equity looks light for that size of project. Start with a smaller project, or build more equity before you commit to a site."
           };
         } },
       { id: "holding", short: "Holding power", cat: "capital", q: "Could you carry the holding costs while approvals run?",
@@ -66,7 +73,7 @@
         options: [
           { v: "Yes, comfortably for 12 to 24 months", p: 8, good: "You can carry the site while approvals take their time, so you won't be forced into a bad deal." },
           { v: "For 6 to 12 months", p: 4, tip: "Approvals often take longer than planned. Build 12 months or more of holding costs into your budget." },
-          { v: "It would be tight", p: 1, tip: "Holding costs sink more first developments than construction does. Look at an option or a JV so you're not carrying the land alone." }
+          { v: "It would be tight", p: 1, tip: "Holding costs sink more first developments than construction does. Look at an option or a long settlement so you're not carrying the land for long." }
         ] },
       { id: "contingency", short: "Contingency", cat: "capital", q: "Have you allowed for costs running over?", options: [
         { v: "Yes, 10% or more contingency built in", p: 6, good: "You've built in a proper contingency, which is what keeps a project alive when the surprises come." },
@@ -80,7 +87,6 @@
       ] },
       { id: "finance", short: "Finance", cat: "finance", q: "Where are you up to with finance?", options: [
         { v: "Spoken to a development lender", p: 10, good: "You've already had the development finance conversation, so you know what a lender will want to see." },
-        { v: "A capital or JV partner is lined up", p: 9, good: "You have a capital partner lined up, which takes pressure off the equity side." },
         { v: "Spoken to a broker in general", p: 6, tip: "Get in front of a development lender with your feasibility. Their pre-sale and equity requirements shape the whole project." },
         { v: "Haven't started yet", p: 1, tip: "Talk to a development lender early. Their requirements on equity, pre-sales and experience decide what you can build." }
       ] },
@@ -90,10 +96,10 @@
         { v: "Not checked yet", p: 1, tip: "Check the zoning and overlays before anything else. A pre-lodgement meeting with council is cheap and tells you a lot." }
       ] },
       { id: "experience", short: "Experience", cat: "team", q: "What have you done before?", options: [
-        { v: "I've completed developments myself", p: 12, good: "You've delivered projects before, which lenders and partners weight heavily." },
+        { v: "I've completed developments myself", p: 12, good: "You've delivered projects before, which lenders weight heavily." },
         { v: "Renovations, a subdivision or a small build", p: 8, good: "You've managed works before, which is a good stepping stone into development." },
-        { v: "Owned investment property", p: 4, tip: "Lenders look for development experience. Start with a smaller project, or partner with someone who has a track record." },
-        { v: "Nothing yet", p: 1, tip: "Partner with an experienced developer for your first one. You'll learn on someone else's track record and lenders will take you more seriously." }
+        { v: "Owned investment property", p: 4, tip: "Lenders look for development experience. Start with a smaller project, or bring in a project manager who has a track record." },
+        { v: "Nothing yet", p: 1, tip: "Start small and surround yourself with an experienced team. Lenders look closely at who is delivering the job." }
       ] },
       { id: "team", short: "Team in place", cat: "team", type: "check", q: "Who's already on your team?",
         help: "Tick any you have. Leave it blank if none yet.", max: 10,
@@ -109,12 +115,11 @@
         ] },
       { id: "involvement", short: "Involvement", cat: "team", q: "How involved do you want to be?", options: [
         { v: "Hands-on, I'll run it myself", p: 5 },
-        { v: "Involved, with a delivery partner running it", p: 5, good: "Pairing your capital or site with a delivery partner is how most first developments get done well." },
-        { v: "Part-time, around my work", p: 3, tip: "Development is close to a full-time job at key stages. Line up a project manager or delivery partner." },
-        { v: "Capital only, someone else runs it", p: 3, tip: "If you want to stay passive, look at a joint venture where an experienced developer runs delivery and shares the upside." }
+        { v: "Involved, with a project manager running delivery", p: 5, good: "Staying involved while a project manager runs delivery is how a lot of first developments get done well." },
+        { v: "Part-time, around my work", p: 3, tip: "Development is close to a full-time job at key stages. Line up a project manager." }
       ] },
       { id: "entity", short: "Development entity", cat: "plan", q: "Who would own the project?", options: [
-        { v: "A company or trust set up just for this project", p: 6, good: "A dedicated project entity keeps the development ring-fenced, which lenders and partners like." },
+        { v: "A company or trust set up just for this project", p: 6, good: "A dedicated project entity keeps the development ring-fenced, which lenders like." },
         { v: "An existing company or trust", p: 5, tip: "Ask your accountant whether a separate project company would better protect your other assets." },
         { v: "My own name", p: 2, tip: "Developing in your own name can mean extra tax and personal risk. Talk to your accountant about a project company or trust." },
         { v: "Not sure yet", p: 1, tip: "Settle the structure with your accountant before you buy the site. GST, tax and stamp duty all depend on it." }
@@ -136,15 +141,14 @@
         next: "Close the gaps below before you lock in a site. Happy to talk through which one matters most." },
       { min: 40, label: "Getting closer",
         lead: "There's a real base here, but capital, planning or experience gaps would make a lender cautious right now.",
-        next: "Work through the list below, or think about a joint venture where an experienced developer covers the gaps." },
+        next: "Work through the list below, starting with the biggest gap. Running a real site through the Development Site calculator is a good first step." },
       { min: 0, label: "Early days",
         lead: "You're at the start. That's the right time to learn, because the biggest development mistakes happen at the site purchase.",
-        next: "Run a feasibility on a real site, talk to a planner and a lender, and look at partnering on your first project." }
+        next: "Run a feasibility on a real site, talk to a planner and a lender, and keep your first project small." }
     ],
     ctas: [
       { href: "enquire", label: "Talk it through with me" },
-      { href: "development-site-calculator", label: "Development Site calculator", ghost: true },
-      { href: "partner", label: "How partnerships work", ghost: true }
+      { href: "development-site-calculator", label: "Development Site calculator", ghost: true }
     ]
   };
 })();

@@ -5,11 +5,15 @@
   "use strict";
 
   var PRICE = { "Under $1M": 750000, "$1M to $3M": 2000000, "$3M to $10M": 5000000, "$10M or more": 15000000, "Not sure yet": 1500000 };
-  var CASH = { "Under $250K": 150000, "$250K to $500K": 375000, "$500K to $1M": 750000, "$1M to $3M": 2000000, "$3M or more": 4000000 };
+  var CASH = {
+    "Under $100K": 60000, "$100K to $250K": 175000, "$250K to $500K": 375000, "$500K to $750K": 625000,
+    "$750K to $1M": 875000, "$1M to $2M": 1500000, "$2M to $3M": 2500000, "$3M to $5M": 4000000, "$5M or more": 7000000
+  };
 
   window.PC_QUIZ = {
     id: "commercial",
     subject: "Commercial readiness scorecard",
+    pdf: { title: "Commercial Readiness Report", file: "Commercial-Readiness-Report" },
     cats: { capital: "Capital", finance: "Finance", structure: "Structure & team", plan: "Plan & timing", experience: "Experience" },
     intro: {
       kicker: "Free 2-minute scorecard",
@@ -18,7 +22,8 @@
       points: [
         "Your commercial readiness score out of 100",
         "How you rate on capital, finance, structure and experience",
-        "The gaps to close before you make an offer"
+        "The gaps to close before you make an offer",
+        "A PDF readiness report to keep"
       ],
       button: "Start my score",
       meta: "Free. One question at a time, about 2 minutes."
@@ -28,8 +33,7 @@
         { v: "Buy my first commercial property", p: null },
         { v: "Add commercial to my residential portfolio", p: null },
         { v: "Grow an existing commercial portfolio", p: null },
-        { v: "Buy premises for my own business", p: null },
-        { v: "Buy through my super fund (SMSF)", p: null }
+        { v: "Buy premises for my own business", p: null }
       ] },
       { id: "price", short: "Price range", q: "Roughly what price range are you looking at?", options: [
         { v: "Under $1M", p: null }, { v: "$1M to $3M", p: null }, { v: "$3M to $10M", p: null },
@@ -38,7 +42,8 @@
       { id: "cash", short: "Cash or equity", cat: "capital", q: "How much cash or useable equity could you put in?",
         help: "Savings, plus equity you could borrow against in property you already own.",
         options: [
-          { v: "Under $250K" }, { v: "$250K to $500K" }, { v: "$500K to $1M" }, { v: "$1M to $3M" }, { v: "$3M or more" }
+          { v: "Under $100K" }, { v: "$100K to $250K" }, { v: "$250K to $500K" }, { v: "$500K to $750K" }, { v: "$750K to $1M" },
+          { v: "$1M to $2M" }, { v: "$2M to $3M" }, { v: "$3M to $5M" }, { v: "$5M or more" }
         ],
         derive: function (a) {
           if (!a.cash) return null;
@@ -50,7 +55,7 @@
             good: "Your cash or equity covers a typical commercial deposit and buying costs for the price range you picked.",
             tip: a.price === "Not sure yet"
               ? "Lock in a price range. Most commercial loans need 30 to 40% down plus around 6% in costs, so your cash sets your ceiling."
-              : "Your cash looks light for that price range. Plan on 30 to 40% down plus about 6% in costs, or look at a lower price point, a partner or releasing equity first."
+              : "Your cash looks light for that price range. Plan on 30 to 40% down plus about 6% in costs, or look at a lower price point or releasing equity first."
           };
         } },
       { id: "deposit", short: "Knows deposit size", cat: "capital", q: "Did you know most commercial loans need a 30 to 40% deposit, plus about 6% in costs?", options: [
@@ -73,7 +78,7 @@
         { v: "Steady wage or business income, tax returns up to date", p: 10, good: "Up-to-date tax returns and steady income make the lending conversation simple." },
         { v: "Self-employed, returns a year or two behind", p: 5, tip: "Get your tax returns lodged and up to date. Lenders usually want the last two years." },
         { v: "Variable or hard to show on paper", p: 3, tip: "Ask a broker about low-doc or lease-doc options, where the property's rent does more of the work." },
-        { v: "Retired or limited income", p: 2, tip: "A strong lease and a lower loan size will matter more than usual. Lease-doc or SMSF lending may suit." }
+        { v: "Retired or limited income", p: 2, tip: "A strong lease and a lower loan size will matter more than usual. Lease-doc lending may suit." }
       ] },
       { id: "debts", short: "Other debts and credit", cat: "finance", q: "How do your other debts and credit history look?", options: [
         { v: "Clean credit, not much other debt", p: 8, good: "Clean credit and low other debt keep more lenders open to you." },
@@ -83,7 +88,6 @@
       ] },
       { id: "entity", short: "Buying entity", cat: "structure", q: "Who would own the property?", options: [
         { v: "A company or trust that's already set up", p: 6, good: "Your buying entity is already in place, so there's nothing to set up before you sign." },
-        { v: "My super fund (SMSF), already set up", p: 6, good: "Your SMSF is set up and ready, which opens up business premises and strong-lease buys." },
         { v: "My own name", p: 4, tip: "Check with your accountant whether your own name is the right owner. Tax, land tax and asset protection all change with the structure." },
         { v: "Not sure yet", p: 1, tip: "Decide the ownership structure with your accountant before you make offers. Changing it after signing can mean paying stamp duty twice." }
       ] },
