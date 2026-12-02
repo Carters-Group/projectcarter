@@ -47,21 +47,22 @@
         ],
         derive: function (a) {
           if (!a.cash) return null;
-          var need = (PRICE[a.price] || 1500000) * 0.4;     /* ~30 to 35% deposit + ~6% costs */
+          var need = (PRICE[a.price] || 1500000) * 0.37;    /* ~30% deposit (25 to 35%) + ~7% costs */
           var r = CASH[a.cash] / need;
           var p = r >= 1 ? 20 : r >= 0.75 ? 15 : r >= 0.5 ? 9 : r >= 0.25 ? 4 : 1;
           return {
             p: p, max: 20,
             good: "Your cash or equity covers a typical commercial deposit and buying costs for the price range you picked.",
             tip: a.price === "Not sure yet"
-              ? "Lock in a price range. Most commercial loans need 30 to 40% down plus around 6% in costs, so your cash sets your ceiling."
-              : "Your cash looks light for that price range. Plan on 30 to 40% down plus about 6% in costs, or look at a lower price point or releasing equity first."
+              ? "Lock in a price range. Most commercial loans need 25 to 35% down plus around 7% in costs, so your cash sets your ceiling."
+              : "Your cash looks light for that price range. Plan on 25 to 35% down plus about 7% in costs, or look at a lower price point or releasing equity first."
           };
         } },
-      { id: "deposit", short: "Knows deposit size", cat: "capital", q: "Did you know most commercial loans need a 30 to 40% deposit, plus about 6% in costs?", options: [
+      { id: "deposit", short: "Knows deposit size", cat: "capital", q: "Did you know most commercial loans need a 25 to 35% deposit, plus about 7% in costs?", options: [
         { v: "Yes, and I've planned for it", p: 6, good: "You've planned for a commercial-sized deposit, which is where most first buyers get caught out." },
+        { v: "Yes, I'm pretty close to that", p: 4, tip: "You're close on deposit. Confirm the exact figure for your loan type and price so you know how much more you need." },
         { v: "Yes, but I'm not sure I have enough", p: 3, tip: "Run your numbers through the Commercial Lending calculator to see what deposit each loan type needs." },
-        { v: "No, that's news to me", p: 0, tip: "Commercial lending isn't like a home loan. Expect 30 to 40% down plus stamp duty and costs, and plan your cash around that." }
+        { v: "No, that's news to me", p: 0, tip: "Commercial lending isn't like a home loan. Expect 25 to 35% down plus about 7% in stamp duty and costs, and plan your cash around that." }
       ] },
       { id: "buffer", short: "Buffer after purchase", cat: "capital", q: "After the deposit and costs, what's left in reserve?", options: [
         { v: "6 months or more of repayments and outgoings", p: 8, good: "You'd have a solid buffer for a vacancy or a slow re-lease." },
