@@ -86,6 +86,8 @@
       ] },
       { id: "income", short: "Income", cat: "finance", q: "How would a lender see your income?", options: [
         { v: "Steady wage or business income, tax returns up to date", p: 10, good: "Up-to-date tax returns and steady income make the lending conversation simple." },
+        { v: "Self-employed, profitable, returns mostly up to date", p: 8, tip: "Get the latest year's return and financials lodged. A full two years up to date makes you an easy yes for more lenders." },
+        { v: "Good income, but under 2 years in the job or business", p: 6, tip: "Most lenders want two years of history. Talk to a broker about lenders that accept less, or time your purchase once you reach it." },
         { v: "Self-employed, returns a year or two behind", p: 5, tip: "Get your tax returns lodged and up to date. Lenders usually want the last two years." },
         { v: "Variable or hard to show on paper", p: 3, tip: "Ask a broker about low-doc or lease-doc options, where the property's rent does more of the work." },
         { v: "Retired or limited income", p: 2, tip: "A strong lease and a lower loan size will matter more than usual. Lease-doc lending may suit." }
