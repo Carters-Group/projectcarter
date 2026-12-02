@@ -382,11 +382,9 @@
 
     function refresh() {
       var last = current === total - 1;
-      var answeredRadio = !isCheckStep(current) && !last && stepValid(current);
       backBtn.hidden = current === 0;
-      /* radio questions move on by themselves; Next shows for the checkbox
-         question, and for an answered radio question reached with Back */
-      nextBtn.hidden = last || !(isCheckStep(current) || answeredRadio);
+      /* every question waits for Next; it stays disabled until answered */
+      nextBtn.hidden = last;
       nextBtn.disabled = !stepValid(current);
       submitBtn.hidden = !last;
       submitBtn.disabled = !stepValid(current) || emailCheck.busy || emailRejected() || !turnstileOk() || sending;
@@ -414,14 +412,7 @@
       render(true);
     }
 
-    form.addEventListener("change", function (e) {
-      refresh();
-      var t = e.target;
-      if (t && t.type === "radio" && steps[current].contains(t) && current < total - 1) {
-        var at = current;
-        setTimeout(function () { if (current === at) go(1); }, 260);
-      }
-    });
+    form.addEventListener("change", refresh);
     form.addEventListener("input", refresh);
 
     emailInput.addEventListener("input", function () {
