@@ -50,12 +50,21 @@
           var need = (PRICE[a.price] || 1500000) * 0.37;    /* ~30% deposit (25 to 35%) + ~7% costs */
           var r = CASH[a.cash] / need;
           var p = r >= 1 ? 20 : r >= 0.75 ? 15 : r >= 0.5 ? 9 : r >= 0.25 ? 4 : 1;
+          /* Price the cash comfortably covers, and the bracket it falls in */
+          var reach = CASH[a.cash] / 0.37;
+          var fit = reach < 1000000 ? "Under $1M" : reach < 3000000 ? "$1M to $3M" : reach < 10000000 ? "$3M to $10M" : "$10M or more";
+          var reachTxt = reach >= 1000000
+            ? "$" + (Math.floor(reach / 100000) / 10).toString() + "M"
+            : "$" + Math.floor(reach / 50000) * 50 + "K";
+          var lower = a.price !== "Not sure yet" && fit !== a.price;
           return {
             p: p, max: 20,
             good: "Your cash or equity covers a typical commercial deposit and buying costs for the price range you picked.",
             tip: a.price === "Not sure yet"
               ? "Lock in a price range. Most commercial loans need 25 to 35% down plus around 7% in costs, so your cash sets your ceiling."
-              : "Your cash looks light for that price range. Plan on 25 to 35% down plus about 7% in costs, or look at a lower price point or releasing equity first."
+              : lower
+                ? "Your cash looks light for " + a.price + ". At 25 to 35% down plus about 7% in costs, it comfortably covers a property up to about " + reachTxt + ", so the " + fit + " range is a better fit for now. Or release more equity first."
+                : "Your cash looks light for that price range. Plan on 25 to 35% down plus about 7% in costs, or look at a lower price point or releasing equity first."
           };
         } },
       { id: "deposit", short: "Knows deposit size", cat: "capital", q: "Did you know most commercial loans need a 25 to 35% deposit, plus about 7% in costs?", options: [
