@@ -149,8 +149,8 @@
       STATES.map(function (s) { return "<option" + (details.State === s ? " selected" : "") + ">" + s + "</option>"; }).join("");
     stage.innerHTML =
       '<div class="quiz-step">' +
-      '<p class="quiz-q">Last step: where can I reach you?</p>' +
-      '<p class="quiz-help">Your score, what\'s working for you and what to work on next show up on screen as soon as you hit the button.</p>' +
+      '<p class="quiz-q">See where you stand and get your readiness report</p>' +
+      '<p class="quiz-help">Add your details to unlock your score, what\'s working for you, the gaps to close and a PDF readiness report to download.</p>' +
       '<div class="q q-contact">' +
       '<div class="field"><label for="qName">Name</label><input type="text" id="qName" autocomplete="name" required value="' + esc(details.Name) + '" /></div>' +
       '<div class="field"><label for="qEmail">Email</label><input type="email" id="qEmail" autocomplete="email" required value="' + esc(details.Email) + '" /></div>' +
@@ -221,7 +221,7 @@
        question returns to the start screen. */
     backBtn.hidden = false;
     nextBtn.hidden = false;
-    nextBtn.textContent = current === detailsIdx ? (sending ? "Working it out…" : "Show my score") : "Next";
+    nextBtn.textContent = current === detailsIdx ? (sending ? "Working it out…" : "See my score") : "Next";
     nextBtn.disabled = !stepValid();
     nav.hidden = false;
   }
