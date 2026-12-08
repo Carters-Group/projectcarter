@@ -606,19 +606,10 @@
   (function () {
     "use strict";
 
-    /* Meta Pixel for the partner campaign. Switched off until a Project
-       Carter pixel ID is set here. Turning it on also needs a vercel.json
-       header rule for /partner that allows connect.facebook.net and
-       www.facebook.com (copy the /42-haig-street rule), because the
-       site-wide CSP blocks the pixel. Lead fires after a sent enquiry with
-       the answers only, never contact details. */
-    var META_PIXEL_ID = "";
-    function track(evt, params) { if (window.fbq) window.fbq("track", evt, params || {}); }
-    if (META_PIXEL_ID) {
-      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
-      window.fbq("init", META_PIXEL_ID);
-      window.fbq("track", "PageView");
-    }
+    /* Meta Pixel: loaded by pc-pixel.js (one Project Carter pixel, ID set
+       there). Lead fires after a sent enquiry with the answers only, never
+       contact details. */
+    function track(evt, params) { if (window.pcTrack) window.pcTrack(evt, params); }
 
     var form = document.getElementById("form");
     var steps = Array.prototype.slice.call(form.querySelectorAll(".form-step"));
@@ -804,6 +795,7 @@
     render(false);
   })();
   </script>
+  <script src="pc-pixel.js"></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
