@@ -3,7 +3,8 @@
    on for every page that loads this file. Blank = off, nothing loads.
    The pages it runs on also need the Meta-friendly CSP rule in vercel.json
    (the site-wide CSP blocks connect.facebook.net).
-   Events: PageView on load, Lead after a form is accepted by the server.
+   Events: PageView on load, Lead after a form is accepted by the server,
+   plus CompleteRegistration when a scorecard's details step is accepted.
    Never send names, emails or phone numbers through pcTrack. */
 (function () {
   "use strict";

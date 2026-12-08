@@ -337,7 +337,10 @@
       return r.json().catch(function () { return { ok: false }; });
     }).then(function (res) {
       if (res && res.ok) {
-        if (window.pcTrack) window.pcTrack("Lead", { content_name: Q.subject, content_category: "Scorecard", value: R.score });
+        if (window.pcTrack) {
+          window.pcTrack("Lead", { content_name: Q.subject, content_category: "Scorecard", value: R.score });
+          window.pcTrack("CompleteRegistration", { content_name: Q.subject, status: R.band.label });
+        }
         showResults(R); return;
       }
       var msg = "Sorry, that didn't go through. Please try again in a moment.";
