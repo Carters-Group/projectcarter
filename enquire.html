@@ -455,7 +455,8 @@
       }).then(function (res) {
         if (res && res.ok) {
           track("submitted", total + 1);
-          setTimeout(function () { window.location.href = "thanks"; }, 150);
+          if (window.pcTrack) window.pcTrack("Lead", { content_name: "Contact enquiry" });
+          setTimeout(function () { window.location.href = "thanks"; }, 300);
           return;
         }
         var msg = "Sorry, that didn't send. Please try again in a moment.";
@@ -481,6 +482,7 @@
     render(false);
   })();
   </script>
+  <script src="pc-pixel.js"></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

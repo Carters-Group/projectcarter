@@ -336,7 +336,10 @@
     }).then(function (r) {
       return r.json().catch(function () { return { ok: false }; });
     }).then(function (res) {
-      if (res && res.ok) { showResults(R); return; }
+      if (res && res.ok) {
+        if (window.pcTrack) window.pcTrack("Lead", { content_name: Q.subject, content_category: "Scorecard", value: R.score });
+        showResults(R); return;
+      }
       var msg = "Sorry, that didn't go through. Please try again in a moment.";
       if (res && res.reason === "email") msg = "That email address doesn't look right. Please check it.";
       if (res && res.reason === "spam") msg = "Your message looks like advertising or contains a link. Please reword it.";
